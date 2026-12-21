@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **Publishing throughput:** the publisher waited up to 50 ms for a possible
+  unroutable return after every acked event, one after another, so a batch of 50
+  took about 2.5 seconds. It now waits once per batch.
+- **Broker disconnects no longer burn attempts:** when a channel or connection
+  closes with confirms outstanding, Spring AMQP reports them as nacks. These are
+  now treated as transient (soft retry, attempts unchanged) instead of permanent
+  failures that could push events to `DEAD`. A nack sent by the broker itself, or
+  a channel closed with reply code 404, is still permanent.
+- **No republish of confirmed events after a timeout:** once one confirm in a
+  batch timed out, the rest of the batch was deferred without looking at
+  confirms that had already arrived, so those events were published again. They
+  are now marked `SENT`.
+
 ## 0.1.1 - 2026-11-21
 
 A hardening release: easier to run, easier to operate, safer at shutdown.
